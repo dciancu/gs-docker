@@ -21,3 +21,9 @@ It runs under rootless Podman with nested namespaces to isolate the execution en
   ```bash
   systemctl --user enable --now podman.socket
 - Build using `build.sh` script.
+
+---
+
+## License
+
+This project is open-source software licensed under the [Apache License, Version 2.0](https://opensource.org/license/apache-2-0).
