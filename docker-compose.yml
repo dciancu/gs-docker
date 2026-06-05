@@ -1,0 +1,36 @@
+services:
+  api:
+    image: pdf-compressor-api:latest
+    ports:
+      # Exposes strictly to local loopback
+      - "127.0.0.1:8000:8000"
+    # Root filesystem remains strictly read-only
+    read_only: true
+    security_opt:
+      - label=disable
+      - unmask=ALL
+      - seccomp=unconfined
+    # Parent API container resource limits
+    mem_limit: 1g
+    memswap_limit: 1g
+    environment:
+      # Configurable nested worker RAM (defaults to 256m)
+      - WORKER_MAX_MEMORY=256m
+      # Configurable maximum file upload size (defaults to 50M)
+      - MAX_FILE_SIZE=50M
+      # Configurable number of Uvicorn webserver processes
+      - UVICORN_WORKERS=2
+    volumes:
+      # Persistent named volume for nested container storage
+      - podman_storage:/var/lib/containers:Z
+    tmpfs:
+      # Ephemeral RAM-disk for PDF uploads
+      # NOTE: If you increase MAX_FILE_SIZE significantly, enlarge this size accordingly.
+      - /tmp:size=128M,mode=1777
+      - /var/cache:size=16M,mode=1777
+      - /run:size=16M
+    restart: always
+
+volumes:
+  # Managed automatically by Compose
+  podman_storage:

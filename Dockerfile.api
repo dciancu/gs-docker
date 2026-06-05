@@ -1,0 +1,35 @@
+FROM quay.io/podman/stable
+
+USER root
+
+# Install Python and dependencies
+RUN dnf install -y python3-pip python3-devel && \
+    dnf clean all
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip3 install --no-cache-dir -r requirements.txt
+
+# Prevent Python compilation writes to the read-only filesystem
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+
+# Force all nested processes to use the RAM-backed /tmp path
+ENV TMPDIR=/tmp
+
+# Copy the pre-bundled ghostscript image tarball
+COPY ghostscript.tar /var/tmp/ghostscript.tar
+
+COPY app.py .
+COPY entrypoint.sh .
+
+# Ensure entrypoint is executable
+RUN chmod +x entrypoint.sh
+
+# Write system-wide storage configuration using the vfs driver
+RUN mkdir -p /etc/containers && \
+    echo -e "[storage]\ndriver = \"vfs\"\nrunroot = \"/run/containers/storage\"\ngraphroot = \"/var/lib/containers/storage\"" > /etc/containers/storage.conf
+
+EXPOSE 8000
+ENTRYPOINT ["./entrypoint.sh"]
