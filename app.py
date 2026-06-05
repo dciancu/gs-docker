@@ -82,15 +82,15 @@ def validate_and_parse_quality(quality_str: str) -> dict:
 
     presets = {
         "screen": "/screen",
-        "/screen": "/screen",
+        "/screen": "/screen", # 72 DPI
         "ebook": "/ebook",
-        "/ebook": "/ebook",
+        "/ebook": "/ebook", # 150 DPI
         "printer": "/printer",
-        "/printer": "/printer",
+        "/printer": "/printer", # 300 DPI
         "prepress": "/prepress",
-        "/prepress": "/prepress",
+        "/prepress": "/prepress", # 300 DPI (high-fidelity)
         "default": "/default",
-        "/default": "/default"
+        "/default": "/default" # original DPI
     }
 
     if q in presets:
