@@ -139,6 +139,12 @@ async def health_check():
     return {"status": "healthy"}
 
 
+@app.get("/version")
+async def version_check():
+    """Returns the API service version."""
+    return {"version": "1.0.0"}
+
+
 @app.post("/compress")
 async def compress_pdf(
     background_tasks: BackgroundTasks,
